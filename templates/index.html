@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentrix — Review Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2L13.5 8H17L14 12.5L15.5 18L10 15L4.5 18L6 12.5L3 8H6.5L10 2Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Sentrix</span>
+        <span class="brand-tagline">Review Intelligence</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="single">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 3.5h11M2 7.5h7M2 11.5h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Single Review
+      </button>
+      <button class="nav-btn" data-tab="batch">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="11" height="2.5" rx=".75" fill="currentColor" opacity=".35"/><rect x="2" y="6.25" width="11" height="2.5" rx=".75" fill="currentColor" opacity=".65"/><rect x="2" y="10.5" width="11" height="2.5" rx=".75" fill="currentColor"/></svg>
+        Batch Mode
+      </button>
+    </nav>
+
+    <div class="divider"></div>
+
+    <div class="legend">
+      <p class="legend-title">Sentiment</p>
+      <div class="legend-item">
+        <span class="dot pos"></span>Positive
+      </div>
+      <div class="legend-item">
+        <span class="dot neg"></span>Negative
+      </div>
+      <div class="legend-item">
+        <span class="dot neu"></span>Neutral
+      </div>
+    </div>
+
+    <div class="session-stats hidden" id="sessionStats">
+      <div class="divider"></div>
+      <p class="legend-title">Session</p>
+      <div class="tally-row">
+        <span class="tally-label pos-text">Positive</span>
+        <span class="tally-num" id="tPos">0</span>
+      </div>
+      <div class="tally-row">
+        <span class="tally-label neg-text">Negative</span>
+        <span class="tally-num" id="tNeg">0</span>
+      </div>
+      <div class="tally-row">
+        <span class="tally-label neu-text">Neutral</span>
+        <span class="tally-num" id="tNeu">0</span>
+      </div>
+      <div class="tally-bar">
+        <div class="tb-seg pos" id="bPos"></div>
+        <div class="tb-seg neg" id="bNeg"></div>
+        <div class="tb-seg neu" id="bNeu"></div>
+      </div>
+      <button class="clear-link" id="clearAll">Clear results</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <span>100% local · no API keys</span>
+    </div>
+  </aside>
+
+  <!-- ── Content ── -->
+  <div class="content">
+
+    <!-- Single panel -->
+    <section class="panel active" id="panel-single">
+      <header class="panel-head">
+        <h1>Analyze a Review</h1>
+        <p>Paste any product review and get instant sentiment classification — powered by a local NLP engine, no internet required.</p>
+      </header>
+
+      <div class="input-block">
+        <div class="field-wrap" id="singleWrap">
+          <textarea
+            id="singleInput"
+            placeholder="Paste a product review here…"
+            maxlength="5000"
+          ></textarea>
+          <div class="field-footer">
+            <span class="count-label"><span id="charCount">0</span>&thinsp;/&thinsp;5000</span>
+            <button class="ghost-btn" id="sampleBtn">Load sample ↺</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="primary-btn" id="analyzeBtn">
+            <span id="analyzeBtnText">Analyze</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="hint-text">or press <kbd>⌘ Enter</kbd></span>
+        </div>
+      </div>
+
+      <div class="error-msg hidden" id="singleErr"></div>
+      <div class="results-list" id="singleResults"></div>
+    </section>
+
+    <!-- Batch panel -->
+    <section class="panel" id="panel-batch">
+      <header class="panel-head">
+        <h1>Batch Analysis</h1>
+        <p>Enter up to 20 reviews, one per line. All processed locally in one shot.</p>
+      </header>
+
+      <div class="input-block">
+        <div class="field-wrap" id="batchWrap">
+          <textarea
+            id="batchInput"
+            placeholder="First review…&#10;Second review…&#10;Third review…"
+            rows="9"
+            maxlength="50000"
+          ></textarea>
+          <div class="field-footer">
+            <span class="count-label"><span id="lineCount">0</span>&thinsp;reviews</span>
+            <button class="ghost-btn" id="batchSampleBtn">Load samples ↺</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="primary-btn" id="batchBtn">
+            <span id="batchBtnText">Run Batch</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="error-msg hidden" id="batchErr"></div>
+      <div class="results-list" id="batchResults"></div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /shell -->
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
